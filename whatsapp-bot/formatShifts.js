@@ -1,6 +1,7 @@
 function formatShifts(bucketsArray) {
   const lines = ["📢 *Weekly Volunteer Support Update* 🐰\n"];
   let fullyCovered = true;
+  let includesHolidayCoverage = false;
 
   // Sort by actual date
   const sorted = bucketsArray.sort(
@@ -17,14 +18,21 @@ function formatShifts(bucketsArray) {
     });
 
     const total = volunteers;
+    // The calendar supplies YYYY-MM-DD dates in Los Angeles time.
+    const isHoliday = date >= "2026-12-20" && date <= "2027-01-08";
+    const minimum = isHoliday ? 3 : 2;
+    const needed = Math.max(0, minimum - total);
+    includesHolidayCoverage ||= isHoliday;
 
     if (total === 0) {
-      lines.push(`🔴 *${shortDay} ${mmdd}* — ❌ No volunteers scheduled`);
+      lines.push(
+        `🔴 *${shortDay} ${mmdd}* — ❌ ${needed} volunteers needed (none scheduled)`
+      );
       fullyCovered = false;
       continue;
     }
 
-    if (total >= 2) {
+    if (needed === 0) {
       lines.push(
         `🟢 *${shortDay} ${mmdd}* — ✅ Minimum support covered (${total} volunteer${
           total !== 1 ? "s" : ""
@@ -32,7 +40,7 @@ function formatShifts(bucketsArray) {
       );
     } else {
       lines.push(
-        `🟡 *${shortDay} ${mmdd}* — ⚠️ Additional support needed (${total} volunteer)`
+        `🟡 *${shortDay} ${mmdd}* — ⚠️ ${needed} more volunteer${needed === 1 ? "" : "s"} needed (${total} scheduled)`
       );
       fullyCovered = false;
     }
@@ -43,6 +51,10 @@ function formatShifts(bucketsArray) {
       "\n🎉 *Amazing!* Every day has minimum volunteer coverage!",
       "🐰 Feel free to still stop by for bunny & piggy playtime, enrichment, and socializing! 🥕"
     );
+  }
+
+  if (includesHolidayCoverage) {
+    lines.push("\n🎄 *Holiday coverage: We need at least 3 volunteers per day through January 8.*");
   }
 
   lines.push(
